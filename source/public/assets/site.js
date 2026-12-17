@@ -1,6 +1,20 @@
 'use strict';
 
 const onWeb = ['http:', 'https:'].includes(location.protocol);
+
+// Tawk.to live chat: load once on public web pages, not the admin or offline copy.
+if (onWeb && document.body.dataset.page !== 'admin' &&
+    !document.querySelector('script[src^="https://embed.tawk.to/"]')) {
+  window.Tawk_API = window.Tawk_API || {};
+  window.Tawk_LoadStart = new Date();
+  const chatScript = document.createElement('script');
+  chatScript.async = true;
+  chatScript.src = 'https://embed.tawk.to/6b2332d6743f5c43c70820a9/1ka0nt5v6';
+  chatScript.charset = 'UTF-8';
+  chatScript.setAttribute('crossorigin', '*');
+  document.head.appendChild(chatScript);
+}
+
 const moduleLabels = {
   enquiries:'Contact enquiries', registration:'Training registrations', partnerships:'Partnership applications',
   newsletter:'Newsletter subscribers', solutions:'Solutions', programmes:'Course catalogue',
