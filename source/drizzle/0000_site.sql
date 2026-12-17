@@ -1,0 +1,13 @@
+CREATE TABLE IF NOT EXISTS content (key TEXT PRIMARY KEY, value TEXT NOT NULL, changed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+--> statement-breakpoint
+CREATE TABLE IF NOT EXISTS enquiries (id INTEGER PRIMARY KEY AUTOINCREMENT, intent TEXT NOT NULL, name TEXT NOT NULL, email TEXT NOT NULL, organisation TEXT NOT NULL, programme TEXT NOT NULL, message TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS enquiries_intent ON enquiries(intent, id DESC);
+--> statement-breakpoint
+CREATE TABLE IF NOT EXISTS subscribers (email TEXT PRIMARY KEY COLLATE NOCASE, name TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+--> statement-breakpoint
+CREATE TABLE IF NOT EXISTS roles (email TEXT PRIMARY KEY COLLATE NOCASE, role TEXT NOT NULL);
+--> statement-breakpoint
+CREATE TABLE IF NOT EXISTS analytics (day TEXT NOT NULL, path TEXT NOT NULL, views INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(day,path));
+--> statement-breakpoint
+CREATE TABLE IF NOT EXISTS uploads (name TEXT PRIMARY KEY, base64 TEXT NOT NULL, changed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);

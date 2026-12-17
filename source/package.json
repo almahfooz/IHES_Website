@@ -1,0 +1,9 @@
+{
+  "name": "ihes-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "python scripts/build.py",
+    "dev": "node scripts/preview.mjs"
+  }
+}
