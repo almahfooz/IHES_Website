@@ -87,7 +87,7 @@ def page(key, title, desc, body, schema=None, indexable=True, dynamic=False):
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{h(title)}</title><meta name="description" content="{h(desc)}"><link rel="canonical" href="{canonical}">
 <meta name="theme-color" content="#0a1b36"><meta property="og:title" content="{h(title)}"><meta property="og:description" content="{h(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{DOMAIN}/assets/educator.webp">
-{'<meta name="robots" content="noindex, nofollow">' if not indexable else ''}<link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/template.css"><script src="assets/site.js" defer></script>{ld}</head>
+{'<meta name="robots" content="noindex, nofollow">' if not indexable else ''}<link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/template.css"><script src="assets/site.js?v=tawk-live-chat" defer></script>{ld}</head>
 <body data-page="{key}"{' data-cms="true"' if dynamic else ''}><a class="skip" href="#main">Skip to content</a>{header(key)}<main id="main">{body}</main>{footer()}</body></html>'''
     (OUT / filename).write_text(markup)
 
