@@ -1,4 +1,4 @@
 User-agent: *
 Disallow: /admin.html
 Disallow: /api/
-Sitemap: https://ihes-holistic-education.workspace-091724.chatgpt.site/sitemap.xml
+Sitemap: https://ihesinstitute.org/sitemap.xml

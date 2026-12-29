@@ -15,8 +15,8 @@ shutil.copytree(PUBLIC, OUT)
 ORG = 'Integrated Holistic Education Solutions'
 HOME_TITLE = f'{ORG} | Educational Consultancy & Professional Development'
 META = 'IHES supports schools and educators through holistic education, curriculum development, institutional transformation, professional training and educational consultancy.'
-DOMAIN = 'https://ihes-holistic-education.workspace-091724.chatgpt.site'
-nav = [('Home','index'),('About','about'),('Framework','framework'),('Solutions','solutions'),('Academy','academy'),('Insights','insights'),('Resources','resources'),('Contact','contact')]
+DOMAIN = 'https://ihesinstitute.org'
+nav = [('Home','index'),('About','about'),('Framework','framework'),('Solutions','solutions'),('Academy','academy'),('Insights','insights'),('Blog','blog'),('Resources','resources'),('Contact','contact')]
 paths = {
     'School Owner': ('Institutional improvement and strategic direction.', 'solutions.html#school-transformation', 'Explore school transformation', 'School owners and proprietors'),
     'Educator': ('Professional learning for purposeful classroom practice.', 'academy.html', 'Explore IHES Academy', 'Teachers and educators'),
@@ -72,13 +72,13 @@ def header(page):
 def footer():
     return f'''<footer class="footer"><div class="wrap footer-grid">
       <div>{brand()}<p>Education consultancy and professional development for schools and educators.</p></div>
-      <div><h2>Quick links</h2><a href="about.html">About IHES</a><a href="framework.html">Our framework</a><a href="insights.html">Research & Insights</a><a href="resources.html">Resources</a></div>
+      <div><h2>Quick links</h2><a href="about.html">About IHES</a><a href="framework.html">Our framework</a><a href="insights.html">Research & Insights</a><a href="blog.html">Blog</a><a href="resources.html">Resources</a></div>
       <div><h2>Programmes & services</h2><a href="academy.html">IHES Academy</a><a href="solutions.html#school-transformation">School improvement</a><a href="solutions.html#curriculum-development">Curriculum development</a><a href="solutions.html#teacher-development">Teacher development</a></div>
       <div><h2>Connect</h2><a href="contact.html">Contact IHES</a><a href="partnerships.html">Partnerships</a><a href="news-events.html">News & Events</a><a data-whatsapp hidden>WhatsApp</a><p>Nigeria · Africa · Global</p></div>
       <div><h2>The Holistic Educator</h2><p>Sign up for news and education resources from IHES.</p>{button('Subscribe','contact.html?intent=Newsletter','light-outline')}</div>
     </div><div class="wrap footer-base"><span>© {ORG}</span><div><a href="privacy.html">Privacy</a><a href="terms.html">Terms of use</a><a href="cookies.html">Cookie policy</a><a href="admin.html">Admin</a></div></div></footer>'''
 
-def page(key, title, desc, body, schema=None, indexable=True, dynamic=False):
+def page(key, title, desc, body, schema=None, indexable=True, dynamic=False, social_image="assets/educator.webp", blog=False, nav_page=None, article_date=None):
     filename = key + '.html'
     canonical = DOMAIN + ('/' if key == 'index' else '/' + filename)
     structured = json.dumps(schema, ensure_ascii=False).replace('<','\\u003c') if schema else ''
@@ -86,9 +86,10 @@ def page(key, title, desc, body, schema=None, indexable=True, dynamic=False):
     markup = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{h(title)}</title><meta name="description" content="{h(desc)}"><link rel="canonical" href="{canonical}">
-<meta name="theme-color" content="#0a1b36"><meta property="og:title" content="{h(title)}"><meta property="og:description" content="{h(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{DOMAIN}/assets/educator.webp">
-{'<meta name="robots" content="noindex, nofollow">' if not indexable else ''}<link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/template.css"><script src="assets/site.js?v=tawk-live-chat" defer></script>{ld}</head>
-<body data-page="{key}"{' data-cms="true"' if dynamic else ''}><a class="skip" href="#main">Skip to content</a>{header(key)}<main id="main">{body}</main>{footer()}</body></html>'''
+<meta name="theme-color" content="#0a1b36"><meta property="og:title" content="{h(title)}"><meta property="og:description" content="{h(desc)}"><meta property="og:type" content="{'article' if article_date else 'website'}"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{DOMAIN}/{h(social_image)}">
+{f'<meta property="article:published_time" content="{article_date}">' if article_date else ''}
+{'<meta name="robots" content="noindex, nofollow">' if not indexable else ''}<link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/template.css?v=blog-20261229"><script src="assets/site.js?v=tawk-live-chat" defer></script>{'<link rel="stylesheet" href="assets/blog.css"><script src="assets/blog.js" defer></script>' if blog else ''}{ld}</head>
+<body data-page="{key}"{' data-cms="true"' if dynamic else ''}><a class="skip" href="#main">Skip to content</a>{header(nav_page or key)}<main id="main">{body}</main>{footer()}</body></html>'''
     (OUT / filename).write_text(markup)
 
 def inner(title, lead, label=None, action=''):
@@ -253,6 +254,9 @@ admin = inner('IHES Administration','Manage content, review enquiries and monito
 <div data-admin-panel></div></div></div></section>'''
 page('admin','Administration | IHES','Administration for the IHES website.',admin,indexable=False)
 
-routes = ['', 'about.html','framework.html','solutions.html','academy.html','insights.html','resources.html','partnerships.html','news-events.html','contact.html','privacy.html','terms.html','cookies.html']
+from blog import render_blog
+blog_routes = render_blog(page, ROOT)
+
+routes = ['', 'about.html','framework.html','solutions.html','academy.html','insights.html','resources.html','partnerships.html','news-events.html','contact.html','privacy.html','terms.html','cookies.html'] + blog_routes
 (OUT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{DOMAIN}/{x}</loc></url>\n' for x in routes)+'</urlset>\n')
 (OUT / 'robots.txt').write_text(f'User-agent: *\nDisallow: /admin.html\nDisallow: /api/\nSitemap: {DOMAIN}/sitemap.xml\n')

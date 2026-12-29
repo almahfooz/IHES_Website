@@ -15,3 +15,18 @@ The resulting website is in source/dist/website.
 
 The photographs illustrate the IHES approach. They are not staff portraits
 or photographs of an IHES event.
+
+MONTHLY BLOG
+The Blog page and individual article pages are generated from
+source/src/blog.json by source/src/blog.py. Add one record per new
+article, using an ISO publication date (YYYY-MM-DD), a unique slug,
+an author, a category, a summary, an image path and accessible alt text,
+reading time, word count and clean article HTML. Place its WebP cover
+image in source/public/assets. Rebuild using:
+    cd source
+    python scripts/build.py --static
+Copy the generated HTML pages, sitemap.xml, robots.txt and the new
+assets from source/dist/website to the repository root, retaining CNAME.
+Commit the updated source and generated files to main; GitHub Pages
+will publish the new edition. The month/archive and category filters
+are generated automatically from the article dates and categories.
