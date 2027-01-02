@@ -64,3 +64,10 @@
 .blog-related .button {margin-top:1.5rem}
 @media(max-width:910px){.blog-filters{grid-template-columns:1fr 1fr}.blog-reading-layout{grid-template-columns:1fr;max-width:760px}.blog-sidebar{position:static;max-height:none;overflow:visible}.blog-toc ol{columns:2;column-gap:1.4rem}.blog-toc li{break-inside:avoid}}
 @media(max-width:620px){.blog-list-heading{align-items:start;flex-direction:column;gap:.55rem}.blog-grid,.blog-filters{grid-template-columns:1fr}.blog-filters{gap:.85rem;padding:1rem}.blog-filters .button{justify-self:start}.blog-card h2{font-size:1.5rem}.blog-article-header h1{font-size:2.3rem}.blog-hero-image img{aspect-ratio:1.55;max-height:none}.blog-prose{font-size:1rem;line-height:1.8}.blog-toc ol{columns:1}.blog-reading-layout{padding-top:1.6rem}}
+
+[data-issue] .blog-card:only-child {grid-column:1/-1}
+@media(min-width:880px) {
+  [data-issue] .blog-card:only-child:not([hidden]) {display:grid;grid-template-columns:1fr 1fr}
+  [data-issue] .blog-card:only-child .blog-cover {aspect-ratio:auto;min-height:320px;position:relative}
+  [data-issue] .blog-card:only-child .blog-cover img {position:absolute;inset:0}
+}

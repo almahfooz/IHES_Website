@@ -25,7 +25,7 @@ def month_label(value):
     return date.fromisoformat(value + '-01').strftime('%B %Y')
 
 def post_meta(post):
-    return f'<span>{h(post["author"])}</span><span aria-hidden="true">·</span><time datetime="{h(post["date"])}">{date_label(post["date"])}</time><span aria-hidden="true">·</span><span>{post["reading_minutes"]} min read</span>'
+    return f'<span>{h(post.get("credit") or post["author"])}</span><span aria-hidden="true">·</span><time datetime="{h(post["date"])}">{date_label(post["date"])}</time><span aria-hidden="true">·</span><span>{post["reading_minutes"]} min read</span>'
 
 def cover(post, lazy=True):
     loading = ' loading="lazy"' if lazy else ' fetchpriority="high"'
@@ -48,6 +48,7 @@ def section_toc(body):
     links=[]
     for key, label in headings:
         # Heading content comes from the supplied ODT conversion.
+        label = re.sub(r'<bdi[^>]*>.*?</bdi> — ', '', label)
         label = re.sub(r'<[^>]+>', '', label)
         links.append(f'<li><a href="#{h(key)}">{label}</a></li>')
     return '<details class="blog-toc" open><summary>In this article</summary><ol>'+''.join(links)+'</ol></details>' if links else ''
@@ -74,13 +75,16 @@ def render_blog(page, root):
     categories=sorted({p['category'] for p in posts})
     month_options=''.join(f'<option value="{h(m)}">{month_label(m)}</option>' for m in months)
     category_options=''.join(f'<option value="{h(c)}">{h(c)}</option>' for c in categories)
-    newest=month_label(months[0])
+    issues=[]
+    for month in months:
+        articles=''.join(card(p,p is posts[0]) for p in posts if p['date'][:7]==month)
+        issues.append(f'<section data-issue="{month}" aria-labelledby="issue-{month}" style="margin-bottom:2.5rem"><h2 id="issue-{month}" style="margin-bottom:1.2rem">{month_label(month)}</h2><div class="blog-grid">{articles}</div></section>')
     listing=f'''<section class="inner-hero blog-intro"><div class="wrap">
       <a class="breadcrumb" href="index.html">Home</a><span class="crumb-separator">/</span><span class="breadcrumb-current">Blog</span>
       <h1>IHES Blog</h1><p>Monthly reflections and practical insights on Islamic education, holistic development and teaching with purpose.</p>
     </div></section>
     <section class="section blog-list-section"><div class="wrap">
-      <div class="blog-list-heading"><div><p class="eyebrow"><span></span>Monthly edition</p><h2>{newest}</h2></div><span class="blog-results" aria-live="polite" data-blog-count>{len(posts)} articles</span></div>
+      <div class="blog-list-heading"><p class="eyebrow"><span></span>Monthly editions</p><span class="blog-results" aria-live="polite" data-blog-count>{len(posts)} articles</span></div>
       <div class="blog-filters" data-blog-filters hidden>
         <label>Search articles<input type="search" placeholder="Search by title, topic or author" data-blog-search></label>
         <label>Category<select data-blog-category><option value="">All categories</option>{category_options}</select></label>
@@ -88,7 +92,7 @@ def render_blog(page, root):
         <button class="button outline" type="button" data-blog-reset>Reset</button>
       </div>
       <p class="empty" data-blog-empty hidden>No articles match your search. Try another topic or reset the filters.</p>
-      <div class="blog-grid">{''.join(card(p,i==0) for i,p in enumerate(posts))}</div>
+      {''.join(issues)}
     </div></section>'''
     schema={'@context':'https://schema.org','@type':'Blog','name':'IHES Blog','description':BLOG_DESCRIPTION,'url':BLOG_DOMAIN+'/blog.html','blogPost':[{'@type':'BlogPosting','headline':p['title'],'url':BLOG_DOMAIN+'/'+filename(p),'datePublished':p['date']} for p in posts]}
     page('blog','IHES Blog | Monthly Articles',BLOG_DESCRIPTION,listing,schema=schema, social_image=posts[0]['image'], blog=True)
@@ -106,6 +110,6 @@ def render_blog(page, root):
           <aside class="blog-sidebar">{section_toc(post['body_html'])}{share(post)}</aside>
           <div class="blog-prose">{note}{post['body_html']}<div class="blog-end"><a class="text-link" href="blog.html">← Back to the IHES Blog</a></div></div>
         </div></article>{related}'''
-        schema={'@context':'https://schema.org','@type':'BlogPosting','headline':post['title'],'description':post['summary'],'image':BLOG_DOMAIN+'/'+post['image'],'datePublished':post['date'],'author':{'@type':'Person','name':post['author']},'publisher':{'@type':'Organization','name':'Integrated Holistic Education Solutions'},'articleSection':post['category'],'inLanguage':'en','wordCount':post['word_count'],'mainEntityOfPage':BLOG_DOMAIN+'/'+filename(post)}
+        schema={'@context':'https://schema.org','@type':'BlogPosting','headline':post['title'],'description':post['summary'],'image':BLOG_DOMAIN+'/'+post['image'],'datePublished':post['date'],**({'author':{'@type':'Person','name':post['author']}} if post.get('author') else {}),'publisher':{'@type':'Organization','name':'Integrated Holistic Education Solutions'},'articleSection':post['category'],'inLanguage':'en','wordCount':post['word_count'],'mainEntityOfPage':BLOG_DOMAIN+'/'+filename(post)}
         page(POST_PREFIX+post['slug'],post['title']+' | IHES Blog',post['summary'],article,schema=schema,social_image=post['image'],blog=True,nav_page='blog',article_date=post['date'])
     return ['blog.html']+[filename(p) for p in posts]

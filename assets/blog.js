@@ -20,6 +20,9 @@
         card.hidden = !matches;
         if (matches) visible++;
       }
+      for (const issue of document.querySelectorAll('[data-issue]')) {
+        issue.hidden = !issue.querySelector('[data-blog-post]:not([hidden])');
+      }
       count.textContent = visible + (visible===1 ? ' article' : ' articles');
       empty.hidden = visible !== 0;
     }
